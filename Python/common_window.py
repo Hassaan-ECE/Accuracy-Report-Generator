@@ -31,10 +31,6 @@ def _get_resource_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
-# Stores the latest successful report path across all report windows.
-_LATEST_REPORT_PATH = None
-
-
 def _open_with_default_app(path):
     """Open *path* with the operating system's default application."""
     if hasattr(os, "startfile"):
@@ -367,9 +363,6 @@ class FileProcessorWindow(QWidget):
         """Return the best available latest report path for this window."""
         if self._latest_report_path and os.path.exists(self._latest_report_path):
             return self._latest_report_path
-        global _LATEST_REPORT_PATH
-        if _LATEST_REPORT_PATH and os.path.exists(_LATEST_REPORT_PATH):
-            return _LATEST_REPORT_PATH
         return None
 
     def _report_folder_candidate(self):
@@ -555,8 +548,6 @@ class FileProcessorWindow(QWidget):
         output_path = self._extract_output_path(msg)
         if output_path:
             self._latest_report_path = output_path
-            global _LATEST_REPORT_PATH
-            _LATEST_REPORT_PATH = output_path
 
         self.status_label.setText("Done.")
         QMessageBox.information(self, "Success", msg)

@@ -17,3 +17,6 @@ Python/dist/
 Python/__pycache__/
 Python/rust_backend/target/
 
+# Obsidian vault metadata
+.obsidian/
+Python/.obsidian/

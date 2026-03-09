@@ -14,8 +14,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
-    QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QPushButton,
     QVBoxLayout,
@@ -79,18 +79,22 @@ class MainWindow(QMainWindow):
         self._data_folder = ""
         self._report_input_dirs = {}
         self._report_output_dirs = {}
-        self._folder_label = QLabel("Data Folder: Not selected")
-        self._folder_label.setWordWrap(True)
-        self._folder_label.setStyleSheet("color: gray;")
+        self.data_folder_input = QLineEdit()
+        self.data_folder_input.setPlaceholderText("Select Data Folder...")
+        self.data_folder_input.textChanged.connect(self._on_data_folder_changed)
 
-        btn_select_folder = QPushButton("Select Data Folder")
-        btn_select_folder.setStyleSheet("padding: 8px; font-size: 10pt;")
-        btn_select_folder.clicked.connect(self._select_data_folder)
+        btn_data_folder = QPushButton("Browse")
+        btn_data_folder.setStyleSheet("padding: 8px; font-size: 10pt;")
+        btn_data_folder.clicked.connect(self._browse_data_folder)
 
-        folder_layout = QHBoxLayout()
-        folder_layout.addWidget(btn_select_folder, 0)
-        folder_layout.addWidget(self._folder_label, 1)
-        layout.addLayout(folder_layout)
+        self._folder_status = QLabel("Data Folder: Not selected")
+        self._folder_status.setStyleSheet("color: gray;")
+        self._folder_status.setWordWrap(True)
+
+        layout.addWidget(QLabel("Data Folder:"))
+        layout.addWidget(self.data_folder_input)
+        layout.addWidget(btn_data_folder)
+        layout.addWidget(self._folder_status)
 
         self._add_menu_button(layout, "208V - System", self._open_208v_system)
         self._add_menu_button(layout, "208V - Sub-feed", self._open_208v_subfeed)
@@ -154,7 +158,7 @@ class MainWindow(QMainWindow):
         self._report_output_dirs = {}
 
         if not self._data_folder:
-            return
+            return []
 
         errors = []
         for report_key, cfg in self._REPORT_CONFIG.items():
@@ -178,7 +182,7 @@ class MainWindow(QMainWindow):
             return errors
         return []
 
-    def _select_data_folder(self):
+    def _browse_data_folder(self):
         """Pick a root data folder used as the default browse location."""
         start_dir = self._data_folder if os.path.isdir(self._data_folder) else ""
         selected = QFileDialog.getExistingDirectory(
@@ -187,16 +191,37 @@ class MainWindow(QMainWindow):
             start_dir,
         )
         if selected:
+            self.data_folder_input.setText(selected)
+
+    def _on_data_folder_changed(self):
+        """Validate selected data folder and prepare section report folders."""
+        selected = self.data_folder_input.text().strip()
+        if not selected:
+            self._data_folder = ""
+            self._report_input_dirs = {}
+            self._report_output_dirs = {}
+            self._folder_status.setText("Data Folder: Not selected")
+            self._folder_status.setStyleSheet("color: gray;")
+            return
+
+        if not os.path.isdir(selected):
             self._data_folder = selected
-            errors = self._prepare_report_folders()
-            if errors:
-                self._folder_label.setText(
-                    "Data Folder selected, but some section folders failed to prepare."
-                )
-                self._folder_label.setStyleSheet("color: #B71C1C;")
-            else:
-                self._folder_label.setText(f"Data Folder: {selected}")
-                self._folder_label.setStyleSheet("color: #2E7D32;")
+            self._report_input_dirs = {}
+            self._report_output_dirs = {}
+            self._folder_status.setText("Data Folder: Path does not exist.")
+            self._folder_status.setStyleSheet("color: #B71C1C;")
+            return
+
+        self._data_folder = selected
+        errors = self._prepare_report_folders()
+        if errors:
+            self._folder_status.setText(
+                "Data Folder selected, but some section folders failed to prepare."
+            )
+            self._folder_status.setStyleSheet("color: #B71C1C;")
+        else:
+            self._folder_status.setText(f"Data Folder: {selected}")
+            self._folder_status.setStyleSheet("color: #2E7D32;")
 
     def _open_208v_system(self):
         import system_208V
