@@ -1,0 +1,19 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Build outputs
+build/
+dist/
+*.spec
+
+# Rust build outputs
+target/
+
+# App-specific generated folders
+Python/build/
+Python/dist/
+Python/__pycache__/
+Python/rust_backend/target/
+
