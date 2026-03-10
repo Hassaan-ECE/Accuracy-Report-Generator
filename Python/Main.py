@@ -14,6 +14,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -91,10 +92,10 @@ class MainWindow(QMainWindow):
         self._folder_status.setStyleSheet("color: gray;")
         self._folder_status.setWordWrap(True)
 
-        layout.addWidget(QLabel("Data Folder:"))
-        layout.addWidget(self.data_folder_input)
-        layout.addWidget(btn_data_folder)
-        layout.addWidget(self._folder_status)
+        folder_layout = QHBoxLayout()
+        folder_layout.addWidget(self.data_folder_input)
+        folder_layout.addWidget(btn_data_folder)
+        layout.addLayout(folder_layout)
 
         self._add_menu_button(layout, "208V - System", self._open_208v_system)
         self._add_menu_button(layout, "208V - Sub-feed", self._open_208v_subfeed)
@@ -102,6 +103,7 @@ class MainWindow(QMainWindow):
         self._add_menu_button(layout, "415V - Sub-feed", self._open_415v_subfeed)
 
         layout.addStretch()
+        layout.addWidget(self._folder_status)
 
         central_widget.setLayout(layout)
         self.setCentralWidget(central_widget)
